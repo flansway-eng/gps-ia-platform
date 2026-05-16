@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GPS IA Platform — Global Pipeline Services</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bleu: #1A3C6E;
+      --orange: #E87722;
+      --bleu-c: #EBF2FA;
+      --gris: #6B7280;
+      --bg: #F8FAFC;
+      --white: #ffffff;
+      --border: #E2E8F0;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --danger-bg: #FEF2F2;
+      --danger-text: #DC2626;
+      --success: #16A34A;
+      --radius: 10px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--bleu);
+      padding: 0;
+      border-bottom: 3px solid var(--orange);
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo-zone { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: var(--orange);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon i { font-size: 22px; color: #fff; }
+    .logo-text-main { font-size: 17px; font-weight: 600; color: #fff; }
+    .logo-text-sub { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 1px; }
+    .header-badge {
+      font-size: 11px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 20px;
+      padding: 4px 12px;
+      color: rgba(255,255,255,.7);
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 24px;
+    }
+
+    /* ── AGENTS ── */
+    .step-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 600px) {
+      .agents-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .agent-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      cursor: pointer;
+      transition: all .18s;
+      text-align: left;
+    }
+    .agent-card:hover {
+      border-color: var(--bleu);
+      box-shadow: 0 2px 12px rgba(26,60,110,.1);
+    }
+    .agent-card.active {
+      background: var(--bleu);
+      border-color: var(--bleu);
+    }
+    .agent-card i {
+      font-size: 22px;
+      color: var(--bleu);
+      display: block;
+      margin-bottom: 8px;
+    }
+    .agent-card.active i { color: var(--orange); }
+    .agent-card-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .agent-card.active .agent-card-name { color: #fff; }
+    .agent-card-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .agent-card.active .agent-card-desc { color: rgba(255,255,255,.55); }
+
+    /* ── UPLOAD ── */
+    .upload-section { margin-bottom: 20px; }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .18s;
+      background: var(--white);
+      margin-bottom: 10px;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--orange);
+      background: var(--bleu-c);
+    }
+    .dropzone i { font-size: 28px; color: var(--text-muted); display: block; margin-bottom: 6px; }
+    .dropzone.drag i { color: var(--orange); }
+    .dz-main { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+    .dz-sub { font-size: 12px; color: var(--text-muted); }
+    .separator { text-align: center; font-size: 12px; color: var(--text-muted); margin: 10px 0; position: relative; }
+    .separator::before, .separator::after {
+      content: ""; position: absolute; top: 50%;
+      width: 42%; height: 1px; background: var(--border);
+    }
+    .separator::before { left: 0; }
+    .separator::after { right: 0; }
+    textarea {
+      width: 100%; min-height: 120px; resize: vertical;
+      font-size: 13px; padding: 12px 14px; line-height: 1.6;
+      border: 1.5px solid var(--border); border-radius: var(--radius);
+      background: var(--white); color: var(--text);
+      font-family: inherit; transition: border-color .15s; display: block;
+    }
+    textarea:focus { outline: none; border-color: var(--bleu); }
+    .textarea-meta {
+      display: flex; justify-content: space-between;
+      margin-top: 6px; margin-bottom: 16px;
+    }
+    .textarea-meta span { font-size: 11px; color: var(--text-muted); }
+    .btn-clear {
+      font-size: 11px; color: var(--text-muted);
+      background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 3px;
+    }
+
+    /* ── BOUTON ANALYSER ── */
+    .btn-analyser {
+      width: 100%; padding: 14px;
+      border-radius: var(--radius); border: none;
+      background: var(--orange); color: #fff;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: background .2s, transform .1s;
+      font-family: inherit;
+    }
+    .btn-analyser:hover:not(:disabled) { background: #cc651a; }
+    .btn-analyser:active:not(:disabled) { transform: scale(.99); }
+    .btn-analyser:disabled {
+      background: #E2E8F0; color: #94A3B8; cursor: not-allowed;
+    }
+    .btn-analyser i { font-size: 18px; }
+
+    /* ── ERREUR ── */
+    .erreur {
+      background: var(--danger-bg); border: 1px solid #FECACA;
+      border-radius: var(--radius); padding: 12px 16px;
+      margin-top: 14px; font-size: 13px; color: var(--danger-text);
+      display: none; align-items: center; gap: 10px;
+    }
+    .erreur i { font-size: 18px; flex-shrink: 0; }
+
+    /* ── RESULTAT ── */
+    .resultat-zone { margin-top: 24px; display: none; }
+    .resultat-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .ok-badge {
+      font-size: 12px; color: var(--success);
+      display: flex; align-items: center; gap: 5px; font-weight: 500;
+    }
+    .result-card {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 20px 24px;
+      box-shadow: 0 2px 16px rgba(0,0,0,.05);
+    }
+    .result-agent-bar {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 14px; margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .agent-icon-badge {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: var(--bleu);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .agent-icon-badge i { font-size: 20px; color: var(--orange); }
+    .res-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .res-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Contenu rendu */
+    .result-body h3 {
+      font-size: 12.5px; font-weight: 600; color: var(--bleu);
+      padding-bottom: 5px; border-bottom: 2px solid var(--orange);
+      margin: 18px 0 10px;
+    }
+    .result-body h3:first-child { margin-top: 0; }
+    .result-body p { font-size: 13px; color: var(--text); line-height: 1.75; margin-bottom: 8px; }
+    .result-body .li-item {
+      display: flex; gap: 10px; align-items: flex-start; margin-bottom: 6px;
+    }
+    .result-body .li-dot { color: var(--orange); font-size: 16px; line-height: 22px; flex-shrink: 0; }
+    .result-body .li-text { font-size: 13px; color: var(--text); line-height: 1.65; }
+    .result-body table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; }
+    .result-body th {
+      background: var(--bleu); color: #fff;
+      padding: 8px 12px; text-align: left;
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+      border: 1px solid var(--border);
+    }
+    .result-body td {
+      padding: 7px 12px; font-size: 12.5px; color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .result-body tr:nth-child(even) td { background: var(--bg); }
+
+    /* Actions */
+    .result-actions {
+      display: flex; justify-content: flex-end; gap: 8px;
+      margin-top: 16px; padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-sm {
+      font-size: 12px; padding: 7px 14px; border-radius: 8px;
+      border: 1px solid var(--border); background: transparent;
+      cursor: pointer; color: var(--text-muted);
+      display: flex; align-items: center; gap: 6px;
+      font-family: inherit; transition: background .15s;
+    }
+    .btn-sm:hover { background: var(--bg); }
+    .btn-sm i { font-size: 14px; }
+
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+
+    /* Footer */
+    .footer {
+      text-align: center; padding: 20px;
+      font-size: 11px; color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-zone">
+      <div class="logo-icon"><i class="ti ti-cpu"></i></div>
+      <div>
+        <div class="logo-text-main">GPS IA Platform</div>
+        <div class="logo-text-sub">Global Pipeline Services · Abidjan</div>
+      </div>
+    </div>
+    <div class="header-badge">5 agents opérationnels</div>
+  </div>
+</header>
+
+<!-- CONTENU -->
+<div class="container">
+
+  <!-- ETAPE 1 : AGENT -->
+  <div class="step-title">Étape 1 — Choisir l'agent</div>
+  <div class="agents-grid" id="agents-grid"></div>
+
+  <!-- ETAPE 2 : DOCUMENT -->
+  <div class="step-title upload-section">Étape 2 — Ajouter le document</div>
+
+  <div class="dropzone" id="dropzone" onclick="document.getElementById('fileinput').click()">
+    <i class="ti ti-upload" aria-hidden="true"></i>
+    <div class="dz-main" id="dz-title">Glisse un fichier ici ou clique pour choisir</div>
+    <div class="dz-sub">Formats : .txt · .md · .csv — ou colle le texte ci-dessous</div>
+  </div>
+  <input type="file" id="fileinput" accept=".txt,.md,.csv,.json,.log" style="display:none">
+
+  <div class="separator">ou</div>
+
+  <textarea id="texte"
+    placeholder="Sélectionne d'abord un agent, puis colle le contenu de ton document ici..."></textarea>
+
+  <div class="textarea-meta">
+    <span id="char-count">0 caractère</span>
+    <button class="btn-clear" id="btn-clear" onclick="clearTexte()" style="display:none">
+      <i class="ti ti-x" style="font-size:12px"></i> effacer
+    </button>
+  </div>
+
+  <!-- BOUTON -->
+  <button class="btn-analyser" id="btn-analyser" onclick="analyser()" disabled>
+    <i class="ti ti-sparkles" id="btn-icon"></i>
+    <span id="btn-text">Sélectionne un agent d'abord</span>
+  </button>
+
+  <!-- ERREUR -->
+  <div class="erreur" id="erreur">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span id="erreur-text"></span>
+  </div>
+
+  <!-- RESULTAT -->
+  <div class="resultat-zone" id="resultat-zone">
+    <div class="resultat-header">
+      <div class="step-title" id="res-label" style="margin:0">Étape 3 — Résultat</div>
+      <div class="ok-badge">
+        <i class="ti ti-circle-check" aria-hidden="true"></i> Analyse terminée
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-agent-bar">
+        <div class="agent-icon-badge"><i id="res-icon" class="ti ti-sparkles" aria-hidden="true"></i></div>
+        <div>
+          <div class="res-name" id="res-name"></div>
+          <div class="res-date" id="res-date"></div>
+        </div>
+      </div>
+      <div class="result-body" id="result-body"></div>
+      <div class="result-actions">
+        <button class="btn-sm" onclick="copier()" id="btn-copier">
+          <i class="ti ti-copy" id="copy-icon"></i>
+          <span id="copy-text">Copier le texte</span>
+        </button>
+        <button class="btn-sm" onclick="reset()">
+          <i class="ti ti-refresh"></i> Nouvelle analyse
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  GPS IA Platform · Global Pipeline Services · Abidjan, Côte d'Ivoire · Propulsé par Claude (Anthropic)
+</footer>
+
+<script>
+const AGENTS = [
+  { id:"metrebot", icon:"ti-calculator",       name:"MétréBot",      desc:"Demande de cotation / AO" },
+  { id:"techdoc",  icon:"ti-file-description", name:"TechDoc AI",    desc:"Document technique" },
+  { id:"rapport",  icon:"ti-chart-bar",        name:"RapportAI",     desc:"Rapport de chantier" },
+  { id:"planning", icon:"ti-calendar-stats",   name:"PlanChantier",  desc:"Planning & Gantt" },
+  { id:"qhse",     icon:"ti-shield-check",     name:"QHSE Guardian", desc:"Sécurité & incidents" },
+]
+
+let agentChoisi = null
+let resultatTexte = ""
+
+// ── Construire les cartes agents ──
+const grid = document.getElementById("agents-grid")
+AGENTS.forEach(a => {
+  const div = document.createElement("div")
+  div.className = "agent-card"
+  div.innerHTML = `
+    <i class="ti ${a.icon}" aria-hidden="true"></i>
+    <div class="agent-card-name">${a.name}</div>
+    <div class="agent-card-desc">${a.desc}</div>`
+  div.onclick = () => choisirAgent(a, div)
+  grid.appendChild(div)
+})
+
+function choisirAgent(a, div) {
+  agentChoisi = a
+  document.querySelectorAll(".agent-card").forEach(c => c.classList.remove("active"))
+  div.classList.add("active")
+  document.getElementById("texte").placeholder =
+    `Colle ici le contenu de ton document...\nAgent : ${a.name} — ${a.desc}`
+  majBouton()
+  masquerResultat()
+}
+
+// ── Fichier ──
+const dropzone = document.getElementById("dropzone")
+const fileinput = document.getElementById("fileinput")
+
+dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("drag") })
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"))
+dropzone.addEventListener("drop", e => {
+  e.preventDefault(); dropzone.classList.remove("drag")
+  if (e.dataTransfer.files[0]) lireFichier(e.dataTransfer.files[0])
+})
+fileinput.addEventListener("change", e => { if (e.target.files[0]) lireFichier(e.target.files[0]) })
+
+function lireFichier(f) {
+  const reader = new FileReader()
+  reader.onload = e => {
+    const c = e.target.result
+    if (typeof c === "string" && c.trim().length > 5) {
+      document.getElementById("texte").value = c.slice(0, 20000)
+      document.getElementById("dz-title").textContent = "✓ " + f.name
+      majCompteur()
+    } else {
+      afficherErreur("Fichier non lisible. Colle le texte directement dans la zone ci-dessous.")
+    }
+  }
+  reader.onerror = () => afficherErreur("Erreur de lecture. Colle le texte directement.")
+  reader.readAsText(f, "utf-8")
+}
+
+// ── Textarea ──
+document.getElementById("texte").addEventListener("input", majCompteur)
+
+function majCompteur() {
+  const n = document.getElementById("texte").value.length
+  const s = n > 1 ? "s" : ""
+  document.getElementById("char-count").textContent = n.toLocaleString("fr-FR") + " caractère" + s
+  document.getElementById("btn-clear").style.display = n > 0 ? "flex" : "none"
+  majBouton()
+}
+
+function majBouton() {
+  const btn = document.getElementById("btn-analyser")
+  const texte = document.getElementById("texte").value.trim()
+  if (!agentChoisi) {
+    btn.disabled = true
+    document.getElementById("btn-text").textContent = "Sélectionne un agent d'abord"
+  } else if (!texte) {
+    btn.disabled = true
+    document.getElementById("btn-text").textContent = "Ajoute un document ou du texte"
+  } else {
+    btn.disabled = false
+    document.getElementById("btn-text").textContent = "Analyser avec " + agentChoisi.name
+  }
+}
+
+function clearTexte() {
+  document.getElementById("texte").value = ""
+  document.getElementById("dz-title").textContent = "Glisse un fichier ici ou clique pour choisir"
+  fileinput.value = ""
+  majCompteur()
+}
+
+// ── Appel API ──
+async function analyser() {
+  const texte = document.getElementById("texte").value.trim()
+  if (!agentChoisi || !texte) return
+
+  masquerErreur(); masquerResultat()
+  document.getElementById("btn-analyser").disabled = true
+  document.getElementById("btn-icon").className = "ti ti-loader-2 spin"
+  document.getElementById("btn-text").textContent = "Analyse en cours..."
+
+  try {
+    const rep = await fetch("/analyser", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agent: agentChoisi.id, contenu: texte })
+    })
+    const data = await rep.json()
+
+    if (!rep.ok) throw new Error(data.detail || "Erreur serveur")
+
+    resultatTexte = data.texte
+    afficherResultat()
+
+  } catch(e) {
+    afficherErreur(e.message)
+  }
+
+  document.getElementById("btn-icon").className = "ti ti-sparkles"
+  document.getElementById("btn-analyser").disabled = false
+  majBouton()
+}
+
+// ── Affichage résultat ──
+function afficherResultat() {
+  document.getElementById("res-label").textContent = "Étape 3 — Résultat · " + agentChoisi.name
+  document.getElementById("res-icon").className = "ti " + agentChoisi.icon
+  document.getElementById("res-name").textContent = agentChoisi.name + " — Global Pipeline Services"
+  document.getElementById("res-date").textContent =
+    new Date().toLocaleDateString("fr-FR", { day:"2-digit", month:"long", year:"numeric" })
+  document.getElementById("result-body").innerHTML = rendreMarkdown(resultatTexte)
+  document.getElementById("resultat-zone").style.display = "block"
+  document.getElementById("resultat-zone").scrollIntoView({ behavior:"smooth", block:"start" })
+}
+
+function masquerResultat() { document.getElementById("resultat-zone").style.display = "none" }
+
+function afficherErreur(msg) {
+  document.getElementById("erreur-text").textContent = msg
+  document.getElementById("erreur").style.display = "flex"
+}
+function masquerErreur() { document.getElementById("erreur").style.display = "none" }
+
+// ── Rendu Markdown → HTML ──
+function rendreMarkdown(texte) {
+  const lignes = texte.split("\n")
+  let html = "", tableRows = [], inTable = false
+
+  const flushTable = () => {
+    if (!tableRows.length) return
+    html += "<table><thead><tr>"
+    tableRows[0].forEach(c => { html += `<th>${c}</th>` })
+    html += "</tr></thead><tbody>"
+    tableRows.slice(1).forEach(row => {
+      html += "<tr>"
+      row.forEach(c => { html += `<td>${c.replace(/\*\*/g,"")}</td>` })
+      html += "</tr>"
+    })
+    html += "</tbody></table>"
+    tableRows = []; inTable = false
+  }
+
+  lignes.forEach(l => {
+    if (l.trim().startsWith("|")) {
+      inTable = true
+      const cols = l.split("|").filter((_,i,a) => i>0 && i<a.length-1).map(c => c.trim())
+      if (!cols.every(c => /^[-:]+$/.test(c))) tableRows.push(cols)
+      return
+    }
+    if (inTable) flushTable()
+    const s = l.trim()
+    if (!s) return
+    if (/^\*\*(.+)\*\*$/.test(s)) {
+      html += `<h3>${s.replace(/\*\*/g,"")}</h3>`
+    } else if (/^#+\s/.test(s)) {
+      html += `<h3>${s.replace(/^#+\s/,"")}</h3>`
+    } else if (/^(\d+\.|-|•|\*)\s/.test(s)) {
+      const t = s.replace(/^(\d+\.|-|•|\*)\s/,"").replace(/\*\*/g,"")
+      html += `<div class="li-item"><span class="li-dot">›</span><span class="li-text">${t}</span></div>`
+    } else {
+      html += `<p>${s.replace(/\*\*/g,"")}</p>`
+    }
+  })
+  flushTable()
+  return html
+}
+
+// ── Actions ──
+function copier() {
+  navigator.clipboard.writeText(resultatTexte).then(() => {
+    document.getElementById("copy-icon").className = "ti ti-check"
+    document.getElementById("copy-text").textContent = "Copié !"
+    setTimeout(() => {
+      document.getElementById("copy-icon").className = "ti ti-copy"
+      document.getElementById("copy-text").textContent = "Copier le texte"
+    }, 2000)
+  })
+}
+
+function reset() {
+  masquerResultat(); masquerErreur()
+  document.getElementById("texte").value = ""
+  document.getElementById("dz-title").textContent = "Glisse un fichier ici ou clique pour choisir"
+  fileinput.value = ""; resultatTexte = ""
+  majCompteur()
+}
+</script>
+</body>
+</html>
